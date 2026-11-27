@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logic Boardgame</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="game-shell">
+  <header class="game-bar">
+    <div class="wordmark">
+      <span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      Logic Boardgame
+    </div>
+    <div class="cover-facts">
+      <span><strong>2–4</strong> jogadores</span><span><strong>24</strong> casas</span>
+    </div>
+  </header>
+  <div class="game-stage" data-view="home">
+    <section class="track" id="track" aria-labelledby="board-heading" hidden></section>
+    <main id="app"></main>
+    <div class="cover-art" aria-hidden="true">
+      <div class="cover-route"><span><b>0</b></span><span><b>6</b></span><span><b>12</b></span><span><b>18</b></span><span><b>24</b></span></div>
+    </div>
+  </div>
+</div>
+<script src="./script.js"></script>
+</body>
+</html>
