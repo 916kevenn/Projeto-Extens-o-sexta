@@ -114,7 +114,7 @@ p b { color: var(--ink); }
 }
 .game-stage[data-view="home"] h1 { font-size: clamp(2.55rem, 19cqi, 7.2rem); line-height: .9; text-transform: uppercase; letter-spacing: -.075em; }
 .game-stage[data-view="home"] h1 em { color: var(--ice); font-size: .79em; font-style: inherit; font-weight: inherit; }
-.game-stage[data-view="home"] p { max-width: 30ch; color: var(--board-muted); font-size: 1.02rem; }
+.game-stage[data-view="home"] #app > p { max-width: 30ch; color: var(--board-muted); font-size: 1.02rem; }
 #b {
   width: min(100%, 13.25rem);
   text-align: left;
@@ -263,7 +263,7 @@ button small { display: inline-block; margin-top: .23rem; color: var(--muted); f
   background-position: var(--sprite-x) var(--sprite-y);
 }
 .track-tokens .token.has-icon { width: 1.55rem; height: 1.55rem; }
-.icon-picker {
+.icon-picker, .question-bank {
   width: min(31rem, calc(100% - 1.5rem));
   max-height: calc(100% - 1.5rem);
   padding: 1rem;
@@ -273,7 +273,7 @@ button small { display: inline-block; margin-top: .23rem; color: var(--muted); f
   background: var(--surface);
   color: var(--ink);
 }
-.icon-picker::backdrop { background: #081429d9; }
+.icon-picker::backdrop, .question-bank::backdrop { background: #081429d9; }
 .icon-picker h2 { font-size: 1.65rem; margin-bottom: .75rem; }
 .icon-options {
   display: grid;
@@ -550,6 +550,102 @@ input::placeholder { color: var(--muted); }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+button.bank-open { width: auto; padding-inline: .9rem; }
+.question-bank { width: min(52rem, calc(100% - 1.5rem)); padding: 0; scroll-padding-top: 9rem; }
+.bank-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: .65rem;
+  padding: 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--board-line);
+}
+.bank-title-row, .bank-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.bank-title-row h2 { font-size: clamp(1.3rem, 4vw, 1.9rem); }
+.bank-title-row button, .bank-tools button { width: auto; min-height: 2.75rem; }
+.bank-tools label { display: flex; align-items: center; gap: .45rem; font-size: .85rem; }
+.bank-tools select {
+  min-height: 2.75rem;
+  padding: 0 .45rem;
+  border: 1px solid var(--line);
+  border-radius: .12rem;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+}
+.bank-tools select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.bank-stage { padding: 1rem; }
+.bank-card {
+  min-width: 0;
+  padding: clamp(.85rem, 4vw, 1.65rem);
+  border: 1px solid var(--board-line);
+  border-top: .22rem solid var(--signal);
+  background: var(--paper);
+}
+.bank-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  margin-bottom: .8rem;
+}
+.bank-count { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.bank-prompt { color: var(--ink); font-weight: 750; white-space: pre-line; overflow-wrap: anywhere; }
+.bank-card .bank-prompt { font-size: clamp(1.05rem, 3vw, 1.4rem); }
+.bank-options {
+  display: grid;
+  gap: .35rem;
+  margin: .8rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: bank-option;
+}
+.bank-options li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: .4rem;
+  padding: .4rem .6rem;
+  background: var(--soft);
+  color: var(--ink);
+  counter-increment: bank-option;
+  overflow-wrap: anywhere;
+}
+.bank-options li::before {
+  content: counter(bank-option, upper-alpha) "." / "";
+  color: var(--focus);
+  font-weight: 800;
+}
+.bank-answer {
+  padding: .55rem .65rem;
+  border-inline-start: 2px solid var(--ok);
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.bank-reveal { width: auto; margin-top: .55rem; }
+.bank-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .75rem; }
+.bank-key-list { margin: 0; padding-inline-start: 1.55rem; }
+.bank-key-list li { padding-block: .65rem; border-bottom: 1px solid var(--board-line); }
+.bank-key-list .bank-answer { margin-top: .35rem; }
 @media (max-width: 48rem) {
   .game-stage[data-view="play"] {
     grid-template-columns: minmax(0, 1fr);
@@ -698,7 +794,17 @@ const Q={
   ["Verdadeiro ou falso?\n12 = 3 × 4","Verdadeiro",TRUE_FALSE],
   ["Verdadeiro ou falso?\n150 ÷ 90 = 30","Falso",TRUE_FALSE],
   ["Verdadeiro ou falso?\n6 < 9","Verdadeiro",TRUE_FALSE],
-  ["Qual o próximo número?\n5 – 9 – 13 – 17 – ?","21",["23","24","20","21"]]
+  ["Qual o próximo número?\n5 – 9 – 13 – 17 – ?","21",["23","24","20","21"]],
+  ["Qual o próximo número?\n3 – 6 – 9 – 12 – ?","15",["13","14","15","18"]],
+  ["Qual a próxima letra?\nB – D – F – H – ?","J",["I","J","K","L"]],
+  ["Verdadeiro ou falso?\n7 × 8 = 54","Falso",TRUE_FALSE],
+  ["Verdadeiro ou falso?\n45 ÷ 5 = 9","Verdadeiro",TRUE_FALSE],
+  ["Há 3 caixas com 4 lápis em cada uma. Você tira 2 lápis. Quantos ficam nas caixas?","10",["8","9","10","12"]],
+  ["João chegou antes de Bia, e Bia chegou antes de Davi. Quem chegou por último?","Davi",["João","Bia","Davi","Não dá para saber"]],
+  ["Qual destes números é ímpar?","17",["8","12","17","20"]],
+  ["Que número completa a igualdade?\n? + 9 = 15","6",["4","5","6","7"]],
+  ["Verdadeiro ou falso?\nMetade de 18 é 8.","Falso",TRUE_FALSE],
+  ["Uma semana começa na segunda-feira. Que dia vem três dias depois da segunda-feira?","Quinta-feira",["Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira"]]
  ],
  medium:[
   ["Verdadeiro ou falso?\n4² = 2⁴ − 8","Falso",TRUE_FALSE],
@@ -710,7 +816,17 @@ const Q={
   ["Qual a próxima letra?\nA – C – E – G – ?","I",["H","I","J","K"]],
   ["Verdadeiro ou falso?\n3² = 2⁴ − 7","Verdadeiro",TRUE_FALSE],
   ["Qual o próximo número?\n1 – 1 – 2 – 3 – 5 – 8 – ?","13",["11","12","13","15"]],
-  ["Verdadeiro ou falso?\n3² = 5⁴ − 7","Falso",TRUE_FALSE]
+  ["Verdadeiro ou falso?\n3² = 5⁴ − 7","Falso",TRUE_FALSE],
+  ["Qual o próximo número?\n4 – 7 – 13 – 22 – 34 – ?","49",["46","48","49","52"]],
+  ["Um jogo custa R$ 80 e recebe 25% de desconto. Qual é o preço com desconto?","R$ 60",["R$ 20","R$ 55","R$ 60","R$ 65"]],
+  ["Verdadeiro ou falso?\n2³ × 3 = 24","Verdadeiro",TRUE_FALSE],
+  ["Uma caixa tem 15 peças. Há duas peças azuis para cada três vermelhas, e não há outras cores. Quantas são azuis?","6",["3","5","6","9"]],
+  ["Todo quadrado tem quatro lados. Um triângulo tem três lados. Um triângulo pode ser um quadrado?","Não",["Sim","Não"]],
+  ["Verdadeiro ou falso?\n1/3 + 1/6 = 1/2","Verdadeiro",TRUE_FALSE],
+  ["Ana, Beto e Caio escolheram uma cor diferente entre azul, verde e vermelho. Ana escolheu verde. Beto não escolheu vermelho. Qual cor Caio escolheu?","Vermelho",["Azul","Verde","Vermelho","Não dá para saber"]],
+  ["A média de três números é 12. Dois deles são 8 e 13. Qual é o terceiro?","15",["12","13","14","15"]],
+  ["Um relógio adianta 5 minutos por hora. Ele foi acertado às 8h. Que horas ele marca quando são 12h de verdade?","12h20",["12h05","12h15","12h20","12h25"]],
+  ["Quantos múltiplos de 4 existem de 1 a 30, incluindo os extremos?","7",["6","7","8","9"]]
  ],
  hard:[
   ["Verdadeiro ou falso?\n(64 ÷ 8)² − (5 × 6) = 34","Verdadeiro",TRUE_FALSE],
@@ -722,7 +838,17 @@ const Q={
   ["Qual a próxima letra?\nZ – W – T – Q – ?","N",["M","N","O","P"]],
   ["Qual a próxima letra?\nA – C – F – J – O – ?","U",["T","U","V","W"]],
   ["Qual o próximo número?\n1 – 4 – 10 – 19 – 31 – ?","46",["42","44","46","48"]],
-  ["Qual o próximo número?\n1 – 2 – 6 – 24 – 120 – ?","720",["240","360","600","720"]]
+  ["Qual o próximo número?\n1 – 2 – 6 – 24 – 120 – ?","720",["240","360","600","720"]],
+  ["Num grupo, 18 pessoas jogam xadrez, 14 jogam damas, e 6 jogam os dois. Quantas jogam pelo menos um dos dois?","26",["20","24","26","32"]],
+  ["Uma sacola tem 3 fichas azuis e 2 vermelhas. Se você tirar duas ao acaso, sem devolver a primeira, qual é a chance de ambas serem azuis?","3/10",["1/5","3/10","2/5","9/25"]],
+  ["Qual é o menor inteiro positivo que deixa resto 2 na divisão por 3 e resto 3 na divisão por 5?","8",["5","8","13","23"]],
+  ["Um número de dois algarismos tem soma dos algarismos igual a 11. Ao inverter os algarismos, o número aumenta em 27. Qual é o número original?","47",["38","47","56","74"]],
+  ["Quantos códigos de 3 algarismos diferentes podem ser formados com 1, 2, 3, 4 e 5?","60",["15","30","60","125"]],
+  ["Verdadeiro ou falso?\nTodo número divisível por 6 e por 9 também é divisível por 18.","Verdadeiro",TRUE_FALSE],
+  ["Uma equipe de 4 pessoas termina uma tarefa em 6 horas. Se todas trabalham no mesmo ritmo, em quanto tempo uma equipe de 8 pessoas termina a mesma tarefa?","3 horas",["2 horas","3 horas","4 horas","12 horas"]],
+  ["Um produto de R$ 100 sobe 20% e depois cai 20% sobre o novo preço. Qual é o preço final?","R$ 96",["R$ 92","R$ 96","R$ 100","R$ 104"]],
+  ["Somente uma pessoa pegou a chave. Ana diz: “Foi Beto”. Beto diz: “Foi Caio”. Caio diz: “Não fui eu”. Se exatamente duas falas são verdadeiras, quem pegou a chave?","Beto",["Ana","Beto","Caio","Não dá para saber"]],
+  ["Qual é a soma dos números inteiros de 1 a 30?","465",["435","450","465","480"]]
  ]
 };
 const PLAYER_ICONS=[
@@ -797,8 +923,111 @@ function home(){
  track.replaceChildren();
  show(`<h1>Logic<br><em>Boardgame</em></h1>
   <p>Role o dado, resolva desafios de lógica e seja o primeiro a chegar à casa 24.</p>
-  <button id="b">Começar <span class="arrow" aria-hidden="true">→</span></button>`);
+  <div class="home-actions">
+   <button id="b">Começar <span class="arrow" aria-hidden="true">→</span></button>
+   <button type="button" class="opt bank-open" id="bank-open" aria-haspopup="dialog">Perguntas e gabarito</button>
+  </div>
+  ${questionBankMarkup()}`);
  get("b").onclick=names;
+ setupQuestionBank();
+}
+
+function questionBankMarkup(){
+ const levels=Object.entries(DIFFICULTIES).map(([level,label])=>`<option value="${level}">${label}</option>`).join("");
+ return `<dialog class="question-bank" id="question-bank" aria-labelledby="bank-title">
+  <header class="bank-header">
+   <div class="bank-title-row"><h2 id="bank-title">Perguntas e gabarito</h2><button class="opt" id="bank-close" type="button">Fechar</button></div>
+   <div class="bank-tools">
+    <label for="bank-level">Nível <select id="bank-level"><option value="">Todos</option>${levels}</select></label>
+    <button class="opt" id="bank-key" type="button">Mostrar gabarito</button>
+   </div>
+  </header>
+  <div class="bank-stage">
+   <article id="bank-card" aria-live="polite" aria-atomic="true"></article>
+   <nav class="bank-navigation" id="bank-navigation" aria-label="Navegação do baralho">
+    <button class="opt" id="bank-prev" type="button">Anterior</button>
+    <button id="bank-next" type="button">Próxima</button>
+   </nav>
+   <ol class="bank-key-list" id="bank-key-list" hidden></ol>
+  </div>
+ </dialog>`;
+}
+
+function shuffledQuestionDeck(){
+ return Object.entries(Q).flatMap(([level,questions])=>{
+  const cards=questions.map(([prompt,answer,options])=>({level,prompt,answer,options}));
+  for(let i=cards.length-1;i>0;i--){
+   const j=rnd(i+1);
+   [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  return cards;
+ });
+}
+
+function setupQuestionBank(){
+ const dialog=get("question-bank");
+ const filter=get("bank-level");
+ const keyButton=get("bank-key");
+ const card=get("bank-card");
+ const navigation=get("bank-navigation");
+ const keyList=get("bank-key-list");
+ const prev=get("bank-prev");
+ const next=get("bank-next");
+ let deck=[],cards=[],index=0,showKey=false;
+ const badge=level=>`<span class="badge ${level}">${DIFFICULTIES[level]}</span>`;
+
+ function render(){
+  card.hidden=navigation.hidden=showKey;
+  keyList.hidden=!showKey;
+  keyButton.textContent=showKey?"Voltar ao baralho":"Mostrar gabarito";
+  if(showKey){
+   keyList.innerHTML=cards.map(({level,prompt,answer})=>`<li>
+    ${badge(level)}<p class="bank-prompt">${safeText(prompt)}</p>
+    <p class="bank-answer">Resposta: ${safeText(answer)}</p>
+   </li>`).join("");
+   return;
+  }
+  keyList.replaceChildren();
+  const {level,prompt,answer,options}=cards[index];
+  card.className=`bank-card ${level}`;
+  card.innerHTML=`<div class="bank-card-meta">${badge(level)}<span class="bank-count">Carta ${index+1} de ${cards.length}</span></div>
+   <p class="bank-prompt">${safeText(prompt)}</p>
+   <ul class="bank-options" role="list">${options.map(option=>`<li>${safeText(option)}</li>`).join("")}</ul>
+   <p class="bank-answer" id="bank-answer" hidden>Resposta: ${safeText(answer)}</p>
+   <button class="opt bank-reveal" id="bank-reveal" type="button" aria-controls="bank-answer" aria-expanded="false">Ver resposta</button>`;
+  const reveal=get("bank-reveal");
+  const answerLine=get("bank-answer");
+  reveal.onclick=()=>{
+   answerLine.hidden=!answerLine.hidden;
+   reveal.setAttribute("aria-expanded",String(!answerLine.hidden));
+   reveal.textContent=answerLine.hidden?"Ver resposta":"Ocultar resposta";
+  };
+  prev.disabled=index===0;
+  next.disabled=index===cards.length-1;
+ }
+
+ function applyFilter(){
+  cards=filter.value?deck.filter(card=>card.level===filter.value):deck;
+  index=0;
+  render();
+  dialog.scrollTop=0;
+ }
+ get("bank-open").onclick=()=>{
+  deck=shuffledQuestionDeck();
+  filter.value="";
+  showKey=false;
+  applyFilter();
+  dialog.showModal();
+ };
+ get("bank-close").onclick=()=>dialog.close();
+ filter.onchange=applyFilter;
+ keyButton.onclick=()=>{
+  showKey=!showKey;
+  render();
+  dialog.scrollTop=0;
+ };
+ prev.onclick=()=>{index--;render();dialog.scrollTop=0;};
+ next.onclick=()=>{index++;render();dialog.scrollTop=0;};
 }
 
 function names(){
